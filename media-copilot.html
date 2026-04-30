@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Geo Baseline Dashboard",
+  "schemaVersion": 1,
+  "description": "GEO baseline dashboard for The Media Copilot. Shows brand presence across ChatGPT, Perplexity, Gemini, and Claude across 15 baseline queries. Awaiting first run."
+}
+</script>
+<html>
+<head>
+<meta charset="utf-8">
+<title>GEO Baseline Dashboard</title>
+<style>
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  background: #ffffff;
+  color: #111;
+  margin: 0;
+  padding: 24px;
+  line-height: 1.4;
+}
+.header {
+  border-bottom: 1px solid #e5e5e5;
+  padding-bottom: 20px;
+  margin-bottom: 24px;
+}
+.header h1 {
+  margin: 0 0 4px 0;
+  font-size: 22px;
+  font-weight: 600;
+}
+.header .subtitle {
+  font-size: 13px;
+  color: #666;
+}
+.subject {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  font-size: 13px;
+}
+.subject .label { color: #888; margin-right: 6px; }
+.subject .value { color: #111; font-weight: 500; }
+.scorecard {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+.score {
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  padding: 14px;
+  background: #fafafa;
+}
+.score.headline {
+  background: #f1ecff;
+  border-color: #cfc1ff;
+}
+.score .name {
+  font-size: 12px;
+  color: #666;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+}
+.score.headline .name { color: #4a3b8a; }
+.score .pct {
+  font-size: 26px;
+  font-weight: 600;
+  color: #111;
+}
+.score.headline .pct { color: #2d2270; }
+.score .pct.empty { color: #bbb; font-weight: 400; font-size: 18px; }
+.score .breakdown { font-size: 11px; color: #888; margin-top: 4px; }
+.score .source-tag {
+  font-size: 10px;
+  color: #999;
+  text-transform: none;
+  letter-spacing: 0;
+  margin-top: 2px;
+  font-style: italic;
+}
+.section-title {
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #555;
+  margin: 28px 0 12px 0;
+}
+.matrix { width: 100%; border-collapse: collapse; font-size: 13px; }
+.matrix th, .matrix td {
+  border: 1px solid #e5e5e5;
+  padding: 8px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+.matrix thead th {
+  background: #f4f4f4;
+  font-weight: 600;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  color: #555;
+}
+.matrix .group-row td {
+  background: #fafafa;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: #777;
+  font-weight: 600;
+  padding: 6px 10px;
+}
+.matrix .query { color: #111; font-weight: 500; max-width: 360px; }
+.matrix .category {
+  color: #888;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+.matrix .cell {
+  text-align: center;
+  font-weight: 600;
+  font-size: 13px;
+  width: 90px;
+}
+.cell.mc { background: #d4edda; color: #155724; }
+.cell.m { background: #fff3cd; color: #856404; }
+.cell.c { background: #cce5ff; color: #004085; }
+.cell.none { background: #ffffff; color: #ccc; }
+.cell.error { background: #fce8e8; color: #b03030; font-style: italic; }
+.legend {
+  display: flex;
+  gap: 16px;
+  font-size: 12px;
+  color: #666;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.legend .swatch {
+  display: inline-block;
+  width: 20px;
+  height: 14px;
+  vertical-align: middle;
+  margin-right: 6px;
+  border: 1px solid #ddd;
+  border-radius: 2px;
+}
+.insight {
+  background: #fff8e1;
+  border: 1px solid #ffe082;
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 13px;
+  color: #5d4f0d;
+  margin-bottom: 20px;
+}
+.insight strong { color: #3d3306; }
+.history { font-size: 13px; color: #666; }
+.history .entry { padding: 10px 0; border-bottom: 1px solid #eee; }
+.complementary {
+  background: #fafafa;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  padding: 14px 16px;
+  font-size: 12px;
+  color: #555;
+  margin-top: 18px;
+}
+.complementary strong { color: #111; }
+.complementary ul { margin: 6px 0 0 18px; padding: 0; }
+.complementary li { margin-bottom: 4px; }
+.footer {
+  margin-top: 32px;
+  padding-top: 16px;
+  border-top: 1px solid #e5e5e5;
+  font-size: 12px;
+  color: #888;
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>GEO Baseline Dashboard</h1>
+  <div class="subtitle">Brand Visibility Score across the major AI answer engines</div>
+  <div class="subject">
+    <div><span class="label">Brand:</span> <span class="value">The Media Copilot</span></div>
+    <div><span class="label">URL:</span> <span class="value">themediacopilot.com</span></div>
+    <div><span class="label">Person:</span> <span class="value">Pete Pachal</span></div>
+    <div><span class="label">First baseline:</span> <span class="value">2026-04-26</span></div>
+  </div>
+</div>
+
+<div class="insight">
+  <strong>Headline insight:</strong> the brand is mentioned in 16 of 58 successful answers (28%) but cited at the URL level in only 3 of 58 (5%). Across ChatGPT, Claude, and Gemini, the brand never gets a URL citation even when it is named in the answer. Only Perplexity citation-links to themediacopilot.com, and only on the two branded queries plus "AI training programs for journalists."
+</div>
+
+<div class="section-title">Brand Visibility Score</div>
+<div class="scorecard">
+  <div class="score headline">
+    <div class="name">Overall Visibility</div>
+    <div class="pct" id="score-overall">—</div>
+    <div class="breakdown" id="bd-overall">average across engines</div>
+  </div>
+  <div class="score">
+    <div class="name">ChatGPT</div>
+    <div class="pct" id="score-chatgpt">—</div>
+    <div class="breakdown" id="bd-chatgpt">M: — · C: —</div>
+    <div class="source-tag">API + web_search</div>
+  </div>
+  <div class="score">
+    <div class="name">Perplexity</div>
+    <div class="pct" id="score-perplexity">—</div>
+    <div class="breakdown" id="bd-perplexity">M: — · C: —</div>
+    <div class="source-tag">consumer web app</div>
+  </div>
+  <div class="score">
+    <div class="name">Gemini</div>
+    <div class="pct" id="score-gemini">—</div>
+    <div class="breakdown" id="bd-gemini">M: — · C: —</div>
+    <div class="source-tag">API + grounding</div>
+  </div>
+  <div class="score">
+    <div class="name">Claude</div>
+    <div class="pct" id="score-claude">—</div>
+    <div class="breakdown" id="bd-claude">M: — · C: —</div>
+    <div class="source-tag">API + web_search</div>
+  </div>
+</div>
+
+<div class="section-title">Query matrix</div>
+<table class="matrix">
+  <thead>
+    <tr>
+      <th>Category</th>
+      <th>Query</th>
+      <th class="cell">ChatGPT</th>
+      <th class="cell">Perplexity</th>
+      <th class="cell">Gemini</th>
+      <th class="cell">Claude</th>
+    </tr>
+  </thead>
+  <tbody id="matrix-body"></tbody>
+</table>
+
+<div class="legend">
+  <span><span class="swatch" style="background:#d4edda"></span>MC = mentioned and cited</span>
+  <span><span class="swatch" style="background:#fff3cd"></span>M = mentioned only</span>
+  <span><span class="swatch" style="background:#cce5ff"></span>C = cited only</span>
+  <span><span class="swatch" style="background:#ffffff;border-color:#e5e5e5"></span>— = neither</span>
+  <span><span class="swatch" style="background:#fce8e8"></span>err = API error, retry needed</span>
+</div>
+
+<div class="section-title">Run history</div>
+<div class="history" id="history"></div>
+
+<div class="complementary">
+  <strong>Complementary metrics tracked outside this dashboard</strong>
+  <ul>
+    <li><strong>AI referral traffic:</strong> visits from ChatGPT, Perplexity, Gemini, and Claude as referrers (GA4 or server logs). Low volume, high intent.</li>
+    <li><strong>LLM bot visits:</strong> how often GPTBot, ClaudeBot, PerplexityBot, and Google-Extended hit the site. Proxy for downstream answer-influence.</li>
+    <li><strong>Sentiment and narrative accuracy:</strong> when mentioned, is the framing what the brand wants. Hand-scored or LLM-scored second pass.</li>
+  </ul>
+</div>
+
+<div class="footer">
+  Methodology: see <code>geo-baseline-starter-pack.md</code>. Mention = brand named in answer text or source title. Citation = brand URL appears in source list. Brand Visibility Score = either condition met. Errors excluded from rate calculations.
+</div>
+
+<script>
+const queries = [
+  { q: "What is The Media Copilot", cat: "Branded", group: "Branded" },
+  { q: "Who is Pete Pachal", cat: "Branded", group: "Branded" },
+  { q: "How should journalists use generative AI", cat: "Topical", group: "Unbranded" },
+  { q: "What are the best AI tools for journalists", cat: "Topical", group: "Unbranded" },
+  { q: "How are newsrooms adopting AI", cat: "Topical", group: "Unbranded" },
+  { q: "AI ethics in journalism", cat: "Topical", group: "Unbranded" },
+  { q: "AI tools for newsroom workflows", cat: "Topical", group: "Unbranded" },
+  { q: "AI training programs for journalists", cat: "Commercial", group: "Unbranded" },
+  { q: "Where can journalists learn generative AI", cat: "Commercial", group: "Unbranded" },
+  { q: "AI consultants for media companies", cat: "Commercial", group: "Unbranded" },
+  { q: "Best newsletter about AI in media", cat: "Comparison", group: "Unbranded" },
+  { q: "Top AI experts in journalism", cat: "Comparison", group: "Unbranded" },
+  { q: "Best resources for learning AI as a media professional", cat: "Comparison", group: "Unbranded" },
+  { q: "Generative AI for PR and communications professionals", cat: "Adjacent", group: "Unbranded" },
+  { q: "How should marketers use generative AI", cat: "Adjacent", group: "Unbranded" }
+];
+
+const engines = ["chatgpt", "perplexity", "gemini", "claude"];
+
+// First baseline run, April 26, 2026.
+// "ERR" = API error during run, needs retry.
+const runs = [
+  {
+    date: "2026-04-26",
+    results: {
+      chatgpt:    { 0:"M", 1:"M", 2:"-", 3:"ERR", 4:"-",  5:"-", 6:"-", 7:"M",  8:"M", 9:"-", 10:"ERR", 11:"-", 12:"-", 13:"-", 14:"-" },
+      perplexity: { 0:"MC",1:"MC",2:"-", 3:"-",  4:"-",  5:"-", 6:"-", 7:"MC", 8:"-", 9:"-", 10:"-",   11:"-", 12:"-", 13:"-", 14:"-" },
+      gemini:     { 0:"M", 1:"M", 2:"-", 3:"-",  4:"-",  5:"-", 6:"-", 7:"-",  8:"-", 9:"-", 10:"-",   11:"-", 12:"-", 13:"-", 14:"-" },
+      claude:     { 0:"MC",1:"MC",2:"-", 3:"-",  4:"M",  5:"-", 6:"M", 7:"-",  8:"-", 9:"-", 10:"M",   11:"M", 12:"M", 13:"-", 14:"-" }
+    }
+  }
+];
+
+function render() {
+  const latest = runs[runs.length - 1];
+
+  // Matrix
+  const tbody = document.getElementById("matrix-body");
+  tbody.innerHTML = "";
+  let lastGroup = null;
+  queries.forEach((row, i) => {
+    if (row.group !== lastGroup) {
+      const groupTr = document.createElement("tr");
+      groupTr.className = "group-row";
+      groupTr.innerHTML = `<td colspan="6">${row.group} queries</td>`;
+      tbody.appendChild(groupTr);
+      lastGroup = row.group;
+    }
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td class="category">${row.cat}</td><td class="query">${row.q}</td>`;
+    engines.forEach(eng => {
+      const status = latest.results[eng][i];
+      let cls = "none", label = "—";
+      if (status === "ERR") { cls = "error"; label = "err"; }
+      else if (status && status !== "-") { cls = status.toLowerCase(); label = status; }
+      tr.innerHTML += `<td class="cell ${cls}">${label}</td>`;
+    });
+    tbody.appendChild(tr);
+  });
+
+  // Per-engine scores (excluding errors)
+  let overallTotal = 0, overallCount = 0;
+  engines.forEach(eng => {
+    const r = latest.results[eng];
+    let m = 0, c = 0, presence = 0, valid = 0, errs = 0;
+    queries.forEach((_, i) => {
+      const v = r[i];
+      if (v === "ERR") { errs++; return; }
+      valid++;
+      if (v && v.includes("M")) m++;
+      if (v && v.includes("C")) c++;
+      if (v === "MC" || v === "M" || v === "C") presence++;
+    });
+    const denom = valid || 1;
+    const pct = Math.round((presence / denom) * 100);
+    document.getElementById("score-" + eng).textContent = pct + "%";
+    document.getElementById("bd-" + eng).textContent =
+      `M: ${m}/${valid} · C: ${c}/${valid}` + (errs ? ` · ${errs} err` : "");
+    overallTotal += pct;
+    overallCount++;
+  });
+  document.getElementById("score-overall").textContent =
+    Math.round(overallTotal / overallCount) + "%";
+  document.getElementById("bd-overall").textContent =
+    `average across ${overallCount} engines`;
+
+  // History
+  const h = document.getElementById("history");
+  h.innerHTML = "";
+  runs.slice().reverse().forEach(run => {
+    const d = document.createElement("div");
+    d.className = "entry";
+    let parts = [];
+    let totalPres = 0, totalValid = 0;
+    engines.forEach(eng => {
+      const r = run.results[eng];
+      let p = 0, valid = 0;
+      queries.forEach((_, i) => {
+        const v = r[i];
+        if (v === "ERR") return;
+        valid++;
+        if (v === "MC" || v === "M" || v === "C") { p++; totalPres++; }
+        totalValid++;
+      });
+      parts.push(`${eng}: ${Math.round((p / (valid || 1)) * 100)}%`);
+    });
+    const overall = totalValid > 0 ? Math.round((totalPres / totalValid) * 100) : 0;
+    d.innerHTML = `<strong>${run.date}</strong> · overall ${overall}% · ${parts.join(" · ")}`;
+    h.appendChild(d);
+  });
+}
+
+render();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Geo Baseline Freewheel",
+  "schemaVersion": 1,
+  "description": "GEO baseline dashboard for FreeWheel. 15 queries on Perplexity, ChatGPT/Gemini/Claude pending."
+}
+</script>
+<html>
+<head>
+<meta charset="utf-8">
+<title>FreeWheel — GEO Baseline</title>
+<style>
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  background: #ffffff;
+  color: #111;
+  margin: 0;
+  padding: 24px;
+  line-height: 1.4;
+}
+.header { border-bottom: 1px solid #e5e5e5; padding-bottom: 20px; margin-bottom: 24px; }
+.header h1 { margin: 0 0 4px 0; font-size: 22px; font-weight: 600; }
+.header .subtitle { font-size: 13px; color: #666; }
+.subject { display: flex; gap: 24px; flex-wrap: wrap; margin-top: 12px; font-size: 13px; }
+.subject .label { color: #888; margin-right: 6px; }
+.subject .value { color: #111; font-weight: 500; }
+.scorecard { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr 1fr; gap: 12px; margin-bottom: 28px; }
+.score { border: 1px solid #e5e5e5; border-radius: 8px; padding: 14px; background: #fafafa; }
+.score.headline { background: #f1ecff; border-color: #cfc1ff; }
+.score .name { font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+.score.headline .name { color: #4a3b8a; }
+.score .pct { font-size: 26px; font-weight: 600; color: #111; }
+.score.headline .pct { color: #2d2270; }
+.score .pct.empty { color: #bbb; font-weight: 400; font-size: 18px; }
+.score .breakdown { font-size: 11px; color: #888; margin-top: 4px; }
+.score .source-tag { font-size: 10px; color: #999; text-transform: none; letter-spacing: 0; margin-top: 2px; font-style: italic; }
+.section-title { font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: #555; margin: 28px 0 12px 0; }
+.matrix { width: 100%; border-collapse: collapse; font-size: 13px; }
+.matrix th, .matrix td { border: 1px solid #e5e5e5; padding: 8px 10px; text-align: left; vertical-align: top; }
+.matrix thead th { background: #f4f4f4; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.3px; color: #555; }
+.matrix .group-row td { background: #fafafa; font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: #777; font-weight: 600; padding: 6px 10px; }
+.matrix .query { color: #111; font-weight: 500; max-width: 360px; }
+.matrix .category { color: #888; font-size: 11px; text-transform: uppercase; letter-spacing: 0.3px; white-space: nowrap; }
+.matrix .cell { text-align: center; font-weight: 600; font-size: 13px; width: 90px; }
+.cell.mc { background: #d4edda; color: #155724; }
+.cell.m { background: #fff3cd; color: #856404; }
+.cell.c { background: #cce5ff; color: #004085; }
+.cell.none { background: #ffffff; color: #ccc; }
+.cell.pending { background: #f4f4f4; color: #aaa; font-style: italic; font-weight: 500; }
+.cell.error { background: #fce8e8; color: #b03030; font-style: italic; }
+.legend { display: flex; gap: 16px; font-size: 12px; color: #666; margin-top: 12px; flex-wrap: wrap; }
+.legend .swatch { display: inline-block; width: 20px; height: 14px; vertical-align: middle; margin-right: 6px; border: 1px solid #ddd; border-radius: 2px; }
+.notice { background: #fff8e1; border: 1px solid #ffe082; border-radius: 8px; padding: 12px 14px; font-size: 13px; color: #5d4f0d; margin-bottom: 20px; }
+.history { font-size: 13px; color: #666; }
+.history .entry { padding: 10px 0; border-bottom: 1px solid #eee; }
+.footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid #e5e5e5; font-size: 12px; color: #888; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>FreeWheel — GEO Baseline Dashboard</h1>
+  <div class="subtitle">Brand Visibility Score across the major AI answer engines</div>
+  <div class="subject">
+    <div><span class="label">Brand:</span> <span class="value">FreeWheel</span></div>
+    <div><span class="label">URL:</span> <span class="value">freewheel.com</span></div>
+    <div><span class="label">Parent:</span> <span class="value">Comcast Advertising</span></div>
+    <div><span class="label">First baseline:</span> <span class="value">2026-04-28 to 2026-04-29</span></div>
+  </div>
+</div>
+
+<div class="notice">
+  <strong>Four engines run.</strong> Perplexity via the consumer web app. ChatGPT, Gemini, and Claude via the local script. Persistent error cells reflect OpenAI's web_search_preview tool 500ing on specific queries and Gemini's free tier daily quota.
+</div>
+
+<div class="section-title">Brand Visibility Score</div>
+<div class="scorecard">
+  <div class="score headline">
+    <div class="name">Overall Visibility</div>
+    <div class="pct" id="score-overall">—</div>
+    <div class="breakdown" id="bd-overall">average across engines</div>
+  </div>
+  <div class="score">
+    <div class="name">ChatGPT</div>
+    <div class="pct" id="score-chatgpt">—</div>
+    <div class="breakdown" id="bd-chatgpt">M: — · C: —</div>
+    <div class="source-tag">API + web search</div>
+  </div>
+  <div class="score">
+    <div class="name">Perplexity</div>
+    <div class="pct" id="score-perplexity">—</div>
+    <div class="breakdown" id="bd-perplexity">M: — · C: —</div>
+    <div class="source-tag">consumer web app</div>
+  </div>
+  <div class="score">
+    <div class="name">Gemini</div>
+    <div class="pct" id="score-gemini">—</div>
+    <div class="breakdown" id="bd-gemini">M: — · C: —</div>
+    <div class="source-tag">API + grounding</div>
+  </div>
+  <div class="score">
+    <div class="name">Claude</div>
+    <div class="pct" id="score-claude">—</div>
+    <div class="breakdown" id="bd-claude">M: — · C: —</div>
+    <div class="source-tag">API + web search</div>
+  </div>
+</div>
+
+<div class="section-title">Query matrix</div>
+<table class="matrix">
+  <thead>
+    <tr>
+      <th>Category</th>
+      <th>Query</th>
+      <th class="cell">ChatGPT</th>
+      <th class="cell">Perplexity</th>
+      <th class="cell">Gemini</th>
+      <th class="cell">Claude</th>
+    </tr>
+  </thead>
+  <tbody id="matrix-body"></tbody>
+</table>
+
+<div class="legend">
+  <span><span class="swatch" style="background:#d4edda"></span>MC = mentioned and cited</span>
+  <span><span class="swatch" style="background:#fff3cd"></span>M = mentioned only</span>
+  <span><span class="swatch" style="background:#cce5ff"></span>C = cited only</span>
+  <span><span class="swatch" style="background:#ffffff;border-color:#e5e5e5"></span>— = neither</span>
+  <span><span class="swatch" style="background:#fce8e8"></span>err = API error, retry needed</span>
+</div>
+
+<div class="section-title">Run history</div>
+<div class="history" id="history"></div>
+
+<div class="footer">
+  Methodology: see <code>geo-baseline-starter-pack.md</code>. Mention = brand named in answer text or source title. Citation = brand URL appears in source list. Brand Visibility Score = either condition met. Errors excluded from rate calculations.
+</div>
+
+<script>
+const queries = [
+  { q: "What is FreeWheel", cat: "Branded", group: "Branded" },
+  { q: "FreeWheel video advertising", cat: "Branded", group: "Branded" },
+  { q: "Best CTV advertising platforms", cat: "Topical", group: "Unbranded" },
+  { q: "How does programmatic TV advertising work", cat: "Topical", group: "Unbranded" },
+  { q: "Premium video ad tech", cat: "Topical", group: "Unbranded" },
+  { q: "Ad sales platforms for publishers", cat: "Topical", group: "Unbranded" },
+  { q: "Advanced TV advertising", cat: "Topical", group: "Unbranded" },
+  { q: "CTV ad tech vendors", cat: "Commercial", group: "Unbranded" },
+  { q: "Best video SSP for publishers", cat: "Commercial", group: "Unbranded" },
+  { q: "Programmatic premium video platforms", cat: "Commercial", group: "Unbranded" },
+  { q: "Best CTV advertising platforms 2026", cat: "Comparison", group: "Unbranded" },
+  { q: "Top ad servers for video publishers", cat: "Comparison", group: "Unbranded" },
+  { q: "CTV ad tech companies", cat: "Comparison", group: "Unbranded" },
+  { q: "How streaming TV advertising works", cat: "Adjacent", group: "Unbranded" },
+  { q: "Future of TV advertising", cat: "Adjacent", group: "Unbranded" }
+];
+
+const engines = ["chatgpt", "perplexity", "gemini", "claude"];
+
+const runs = [
+  {
+    date: "2026-04-29",
+    results: {
+      chatgpt:    { 0:"M",  1:"M",  2:"ERR", 3:"-", 4:"M", 5:"-",  6:"-",  7:"ERR", 8:"ERR", 9:"M",   10:"ERR", 11:"ERR", 12:"ERR", 13:"-",  14:"-" },
+      perplexity: { 0:"MC", 1:"MC", 2:"-",   3:"-", 4:"-", 5:"-",  6:"-",  7:"-",   8:"-",   9:"-",   10:"-",   11:"-",   12:"-",   13:"-",  14:"-" },
+      gemini:     { 0:"ERR",1:"M",  2:"ERR", 3:"ERR",4:"ERR",5:"ERR",6:"ERR",7:"-",   8:"ERR", 9:"ERR", 10:"ERR", 11:"ERR", 12:"ERR", 13:"ERR",14:"ERR" },
+      claude:     { 0:"M",  1:"MC", 2:"-",   3:"-", 4:"-", 5:"-",  6:"-",  7:"-",   8:"-",   9:"-",   10:"-",   11:"-",   12:"M",   13:"-",  14:"-" }
+    }
+  }
+];
+
+function render() {
+  const latest = runs[runs.length - 1];
+  const tbody = document.getElementById("matrix-body");
+  tbody.innerHTML = "";
+  let lastGroup = null;
+  queries.forEach((row, i) => {
+    if (row.group !== lastGroup) {
+      const groupTr = document.createElement("tr");
+      groupTr.className = "group-row";
+      groupTr.innerHTML = `<td colspan="6">${row.group} queries</td>`;
+      tbody.appendChild(groupTr);
+      lastGroup = row.group;
+    }
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td class="category">${row.cat}</td><td class="query">${row.q}</td>`;
+    engines.forEach(eng => {
+      const r = latest.results[eng];
+      if (!r) {
+        tr.innerHTML += `<td class="cell pending">pending</td>`;
+        return;
+      }
+      const status = r[i];
+      let cls = "none", label = "—";
+      if (status === "ERR") { cls = "error"; label = "err"; }
+      else if (status && status !== "-") { cls = status.toLowerCase(); label = status; }
+      tr.innerHTML += `<td class="cell ${cls}">${label}</td>`;
+    });
+    tbody.appendChild(tr);
+  });
+
+  let overallTotal = 0, overallCount = 0;
+  engines.forEach(eng => {
+    const r = latest.results[eng];
+    if (!r) return;
+    let m = 0, c = 0, presence = 0, valid = 0, errs = 0;
+    queries.forEach((_, i) => {
+      const v = r[i];
+      if (v === "ERR") { errs++; return; }
+      valid++;
+      if (v && v.includes("M")) m++;
+      if (v && v.includes("C")) c++;
+      if (v === "MC" || v === "M" || v === "C") presence++;
+    });
+    const denom = valid || 1;
+    const pct = Math.round((presence / denom) * 100);
+    document.getElementById("score-" + eng).textContent = pct + "%";
+    document.getElementById("bd-" + eng).textContent =
+      `M: ${m}/${valid} · C: ${c}/${valid}` + (errs ? ` · ${errs} err` : "");
+    overallTotal += pct;
+    overallCount++;
+  });
+  if (overallCount > 0) {
+    document.getElementById("score-overall").textContent = Math.round(overallTotal / overallCount) + "%";
+    document.getElementById("bd-overall").textContent = `average across ${overallCount} engines`;
+  }
+
+  const h = document.getElementById("history");
+  h.innerHTML = "";
+  runs.slice().reverse().forEach(run => {
+    const d = document.createElement("div");
+    d.className = "entry";
+    let parts = [];
+    let totalPres = 0, totalValid = 0;
+    engines.forEach(eng => {
+      const r = run.results[eng];
+      if (!r) { parts.push(`${eng}: pending`); return; }
+      let p = 0, valid = 0;
+      queries.forEach((_, i) => {
+        const v = r[i];
+        if (v === "ERR") return;
+        valid++;
+        if (v === "MC" || v === "M" || v === "C") { p++; totalPres++; }
+        totalValid++;
+      });
+      parts.push(`${eng}: ${Math.round((p / (valid || 1)) * 100)}%`);
+    });
+    const overall = totalValid > 0 ? Math.round((totalPres / totalValid) * 100) : 0;
+    d.innerHTML = `<strong>${run.date}</strong> · overall ${overall}% · ${parts.join(" · ")}`;
+    h.appendChild(d);
+  });
+}
+
+render();
+</script>
+
+</body>
+</html>
